@@ -1,100 +1,89 @@
-წიგნების გაცემის სერვისის API
-ეს არის RESTful API წიგნების გაცემის სერვისისთვის, სადაც რეგისტრირებულ მომხმარებლებს შეუძლიათ უფასოდ შესთავაზონ წიგნები და ასევე აიღონ სხვების მიერ შეთავაზებული წიგნები. არარეგისტრირებულ მომხმარებლებს აქვთ შესაძლებლობა, დაათვალიერონ ხელმისაწვდომი წიგნების სია.
+# Bookshare
 
+A RESTful API for a community-based book-sharing platform, developed as a final project for the Skillwill programming course.
 
-* * *ძირითადი ფუნქციები
-მომხმარებლის აუტენთიფიკაცია:
+## Project Overview
 
-რეგისტრაცია (ელფოსტის და პაროლის გამოყენებით).
+Bookshare is a platform that allows registered users to share books with others free of charge. Users can offer their books, browse available books, and express interest in borrowing books shared by other members.
 
-შესვლა და გამოსვლა.
+Unauthenticated users can browse the list of available books, while registered users can access additional features such as managing their books and handling borrowing requests.
 
-წიგნების მართვა:
+## Key Features
 
-CRUD ოპერაციები (შექმნა, წაკითხვა, განახლება, წაშლა) წიგნებზე.
+### User Authentication
+- User registration using email and password.
+- User login and logout.
+- Token-based authentication.
 
-წიგნების ფილტრაცია/ძიება სხვადასხვა პარამეტრის მიხედვით (ავტორი, ჟანრი, სათაური, ლოკაცია).
+### Book Management
+- Create, retrieve, update, and delete books (CRUD).
+- Search and filter books by title, author, genre, and location.
+- View book pickup location.
+- Track book availability.
 
-ინფორმაცია წიგნის აღების ლოკაციის შესახებ.
+### Interest Management
+- Express interest in borrowing a book.
+- View interest requests for books you own.
+- Accept or reject borrowing requests.
+- Automatically update book availability when an interest is accepted.
 
-is_available ველი, რომელიც მიუთითებს წიგნის ხელმისაწვდომობას.
+## Technologies Used
 
-მფლობელის გადაწყვეტილება (ინტერესის მართვა):
+- **Python** – Backend programming language.
+- **Django** – Web framework.
+- **Django REST Framework** – REST API development.
+- **SQLite** – Database.
+- **Swagger** – API documentation.
+- **Git** – Version control.
 
-მომხმარებლებს შეუძლიათ ინტერესის გამოხატვა კონკრეტულ წიგნზე.
+## API Endpoints
 
-წიგნის მფლობელს შეუძლია ნახოს ინტერესების სია მის წიგნზე.
+### Authentication
 
-წიგნის მფლობელს შეუძლია ინტერესის მიღება (ამ დროს წიგნი მიუწვდომელი ხდება და სხვა ინტერესები უარყოფილია).
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/user/register/` | Register a new user |
+| POST | `/api/user/login/` | Log in |
+| POST | `/api/user/logout/` | Log out |
 
-წიგნის მფლობელს შეუძლია ინტერესის უარყოფა.
+### Books
 
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/books/` | Retrieve all books |
+| POST | `/api/books/` | Create a new book |
+| GET | `/api/books/{slug}/` | Retrieve book details |
+| PUT | `/api/books/{slug}/` | Update a book |
+| PATCH | `/api/books/{slug}/` | Partially update a book |
+| DELETE | `/api/books/{slug}/` | Delete a book |
+| GET | `/api/books/{slug}/interests/` | View book interests |
+| POST | `/api/books/{slug}/accept-interest/` | Accept an interest |
+| POST | `/api/books/{slug}/reject-interest/` | Reject an interest |
 
-* * * ტექნოლოგიური სტეკი
+### Interests
 
-Backend: Python, Django 
-API Framework: Django REST Framework
-Database: SQLite
-Swagger
-Git
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/interests/` | Express interest in a book |
+| GET | `/api/interests/` | Retrieve relevant interests |
+| GET | `/api/interests/{id}/` | Retrieve interest details |
+| DELETE | `/api/interests/{id}/` | Delete an interest |
 
+## Access Control
 
+The API uses token-based authentication to protect user-specific operations.
 
-* * * API ენდპოინტები
-API-ის ძირითადი ენდპოინტებია:
+- Only authenticated users can add books or express interest in borrowing a book.
+- Only book owners can update or delete their books.
+- Only book owners can view and manage interest requests for their books.
+- Users can delete their own interest requests if they have not been accepted.
 
-მომხმარებლის ავთენტიფიკაცია (/api/user/)
-რეგისტრაცია: POST /api/user/register/
+## API Documentation
 
-Body: username, email, password
+Interactive API documentation is available through Swagger:
 
-შესვლა: POST /api/user/login/
+`/swagger`
 
-Body: username, password
+## Project Purpose
 
-გამოსვლა: POST /api/user/logout/
-
-Headers: Authorization: Token <თქვენი_ტოკენი>
-
-წიგნების მართვა (/api/books/)
-ყველა წიგნის სია: GET /api/books/
-
-ახალი წიგნის შექმნა: POST /api/books/ (საჭიროებს ავთენტიფიკაციასს)
-
-Body: title, author, genre, release_year, location, image (multipart/form-data-სთვის)
-
-კონკრეტული წიგნის დეტალები: GET /api/books/{slug}/
-
-წიგნის განახლება: PUT /api/books/{slug}/ (სრული განახლება, მხოლოდ მფლობელს)
-
-წიგნის ნაწილობრივი განახლება: PATCH /api/books/{slug}/ (ნაწილობრივი განახლება, მხოლოდ მფლობელს)
-
-წიგნის წაშლა: DELETE /api/books/{slug}/ (მხოლოდ მფლობელს)
-
-წიგნზე გამოთქმული ინტერესების სია: GET /api/books/{slug}/interests/      (მხოლოდ წიგნის   მფლობელს)
-
-ინტერესის მიღება: POST /api/books/{slug}/accept-interest/      (მხოლოდ წიგნის მფლობელს)
-
-Body: interest_id
-
-ინტერესის უარყოფა: POST /api/books/{slug}/reject-interest/ (მხოლოთ წიგნის მფლობელს)
-
-Body: interest_id
-
-ინტერესების მართვა (/api/interests/)
-ინტერესის გამოხატვა: POST /api/interests/ (საჭიროებს ავთენტიფიკაციას)
-
-Body: book_slug
-
-ყველა ინტერესის სია (თქვენი/თქვენს წიგნებზე): GET /api/interests/
-
-კონკრეტული ინტერესის დეტალები: GET /api/interests/{id}/
-
-ინტერესის წაშლა: DELETE /api/interests/{id}/ (მხოლოდ ინტერესის გამომხატველს, თუ არ არის მიღებული)
-
-<<<<<<< HEAD
-სვაგერის დოკუმენტაცია /swagger
-
-
-=======
-swagger დოკუმენტაცია: /swagger
+This project was developed as part of the Skillwill programming course to gain practical experience in backend development, RESTful API design, database management, authentication, and implementing business logic with Django REST Framework.
